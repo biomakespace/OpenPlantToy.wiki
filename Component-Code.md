@@ -91,6 +91,22 @@ Thus a component cannot wait indefinitely for a message on the upstream serial p
 
 To try to get "the best of both worlds" as much as possible, the component will try to keep track of whether another component is connected to its upstream serial port in the variable `isUpstream`. The component will then only wait for a message from upstream if `isUpstream` is true _and_ if nothing is present in the upstream serial buffer (i.e. `!upstreamSerial.available()`, since clearly something is connected if a message has been received).
 
+The above two conditions are used in the `while` loop condition along with the condition `waitCounter < responseWait`, where `waitCounter` is incremented in the loop after a delay of 1 millisecond. Implementing the delay in this way, instead of just having a delay of `responseWait` milliseconds if the two conditions are met, is another tactic to reduce latency. If the message starts to come in while the component is waiting for input, in this way the maximum latency between the message coming and the component starting to read the message is 1 millisecond, instead of `responseWait` milliseconds as it would be in the implementation not used.
+
+There follows an if statement which sets the value of `isUpstream` based on whether any message has been received in the upstream serial port, so the component will know whether it should wait for input from this port on the next iteration of `loop`.
+
+Finally there is a `while` loop that actually reads the input from the port character by character.
+
+There are a few possible improvements to investigate here:
+
+* It may make sense to wrap the entire first `while` loop in an `if` statement based on the value of `isUpstream` since this variable cannot be changed in the while loop.
+* There is potentially a small delay between the `if` statement which sets `isUpstream` and the `while` loop where the input is read, in which a message could be sent, resulting in a message being read but the component thinking nothing is available upstream (i.e. inconsistent behaviour). Probably the two should be combined.
+* Probably the if statement could be replaced by setting the value of `isUpstream` directly from `upstreamSerial.available()`.
+
 ## Modify the message if received with additional unit/connection information, or construct a new message
 
+TODO
+
 ## Pass the message downstream
+
+TODO
