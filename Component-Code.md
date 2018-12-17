@@ -26,12 +26,12 @@ There are a few key definitions included in each file, most of which will be uni
 
 Currently all declarations made here are shared across all components and are used by all components' code.
 
-* Integer `waitCounter` is used to count the number of seconds the component has been waiting for a message from a connected component (see TODO below)
-* Boolean `isUpstream` is used to keep track of whether this component thinks an upstream component is connected to it (see TODO below)
-* Boolean `confirmRecceived` is actually no longer used, and needs to be removed (TODO)
-* String `thisConnection` is used as an intermediate variable when constructing a response to pass back to the controller (see TODO)
+* Integer `waitCounter` is used to count the number of seconds the component has been waiting for a message from a connected component ([see how this variable is used](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#receive-input-from-the-upstream-serial-port-if-connected))
+* Boolean `isUpstream` is used to keep track of whether this component thinks an upstream component is connected to it ([see how this variable is used](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#receive-input-from-the-upstream-serial-port-if-connected))
+* Boolean `confirmRecceived` is actually no longer used, and needs to be removed (TODO: open issue)
+* String `thisConnection` is used as an intermediate variable when constructing a response to pass back to the controller ([see how this variable is used](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#code-explanation))
 * String `passData` holds all data received from or to be transmitted via a serial port
-* Integer `charIndex` is a helper variable used when parsing instructions from the controller (see TODO below)
+* Integer `charIndex` is a helper variable used when parsing instructions from the controller ([see how this variable is used](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#code-explanation))
 * SoftwareSerial `upstreamSerial(...)` is the object representing the upstream serial connection
 
 # `setup` Section
@@ -71,7 +71,7 @@ A single character is read from the Serial port buffer with the method [`Serial.
 
 The inbuilt [`delay(...)`](https://www.arduino.cc/reference/en/language/functions/time/delay/) function then pauses the code for the time period set by the `transferLatency` constant. This is necessary because we cannot always guarantee that the serial port will be able to pass characters of the message more quickly than this loop runs. If an iteration of the loop is shorter in wall clock time than how long it takes to transmit a single character, the loop may reach the loop condition after all characters in the buffer have been removed & while another character is being transmitted (whereupon `Serial.available()` will return 0), and therefore end the loop without receiving the full message. The delay should be used to avoid this occurrence.
 
-TODO investigate the possibility of using a STOP character at the end of the message instead of relying on a delay period - the former seems more robust.
+TODO: investigate the possibility of using a STOP character at the end of the message instead of relying on a delay period - the former seems more robust.
 
 ## Parse and act on input, if required
 
@@ -87,7 +87,7 @@ This is necessary since the message from the controller may contain instructions
 
 ## Receive input from the upstream serial port, if connected
 
-While the loop to actually read in the message form the upstream serial port is almost identical to the downstream (TODO: link), it's worth looking in a bit of detail at the additional logic around the upstream serial port. The situation is trickier with the upstream serial port than with the downstream serial port. In the latter case if nothing is connected here then the component is not actually a part of the circuit and does not actually need to take any actions, so it is reasonable to wait indefinitely for input. However a component can legitimately not have anything connected to its upstream serial port - this occurs when the component is the last one in the circuit.
+While the loop to actually read in the message form the upstream serial port is almost identical to the [downstream](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#receive-input-from-the-downstream-serial-port), it's worth looking in a bit of detail at the additional logic around the upstream serial port. The situation is trickier with the upstream serial port than with the downstream serial port. In the latter case if nothing is connected here then the component is not actually a part of the circuit and does not actually need to take any actions, so it is reasonable to wait indefinitely for input. However a component can legitimately not have anything connected to its upstream serial port - this occurs when the component is the last one in the circuit.
 
 Thus a component cannot wait indefinitely for a message on the upstream serial port. It is necessary to select an amount of time for a component to wait for such a message, which will naturally be a trade off and may require tweaking for different circuit setups. If the wait time is too short, the circuit as a whole will be responsively but the component may miss a message if the upstream chain is quite long and there is a legitimate long delay in receiving a message which may cause inconsistent behaviour (this possibility is also accounted for in the design of the controller code (TODO: add link)). If the wait time is too long, the chances of missing messages is reduced but the circuit as a whole will be slow to respond to change in connections.
 
@@ -119,7 +119,7 @@ The first unitId, before the semicolon, is the the unitId of the component immed
 
 After the semicolon is a comma separated list of connections between components. Each connection is given in the format unitId1-unitId2, that is two unitIds separated by a hyphen, where the leftmost unitId (unitId1 in this example) is the _downstream_ unit of the pair and the rightmost unitId (unitId2 in this example) is the _upstream_ unit of the pair.
 
-This is explained in detail with an example circuit below (TODO: add link).
+This is explained in detail with an [example circuit below](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#example-circuit).
 
 ### Code Explanation
 
@@ -133,7 +133,7 @@ The message to be passed downstream is then constructed as the current unitId co
 
 If `passData` contains no content whatsoever, no message was received from upstream and the component must assume that is the furthest from the controller (in this branch of the circuit). This controller must therefore construct its own message to start the chain of message passed downstream to the controller. Since this controller doesn't have any upstream connections to report, all it must do is concatenate its unitId with a semicolon.
 
-### Example
+### Example Circuit
 
 Suppose we had the following chain of components (unitIds between pipe characters):
 
