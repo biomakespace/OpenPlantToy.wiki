@@ -1,0 +1,96 @@
+# Preprocessing
+
+## `include`s 
+
+Since all components will need at least two serial ports (in some future cases three may be needed) [SoftwareSerial.h](https://www.arduino.cc/en/Reference/SoftwareSerial) is included.
+
+## `define`s
+
+There are a few key definitions included in each file, most of which will be uniform across all components but some of which will be component specific.
+
+### Uniform Across All Components
+
+* `softwareSerialRxy` defines the pin number used for the receive  connector of the (y+1)th software serial port
+* `softwareSerialTxy` defines the pin number used for the transmit connector of the (y+1)th software serial port
+* `ledPin` defines the pin number to which the positive side of an LED would be connected (if present)
+* `resetLight` the reset light is always on pin 13 for Arduino Nanos, but we define it here to avoid using [magic numbers](https://en.wikipedia.org/wiki/Magic_number_(programming)) in the code
+* `transferLatency` is a number of milliseconds that we wait for each character in a message transmitted via serial (this is explained in a bit more detail below)
+* `baudRate` defines the baud rate for every serial port (equivalent to bits per second for Arduinos)
+* `responseWait` defines (approximately) the number of milliseconds for which the device waits for a response from a connected device (explained in a bit more detail below)
+
+### Specific to a component
+
+* `unitId` defines the unique three letter string identifier for the unit
+
+## Declarations
+
+Currently all declarations made here are shared across all components and are used by all components' code.
+
+* Integer `waitCounter` is used to count the number of seconds the component has been waiting for a message from a connected component (see TODO below)
+* Boolean `isUpstream` is used to keep track of whether this component thinks an upstream component is connected to it (see TODO below)
+* Boolean `confirmRecceived` is actually no longer used, and needs to be removed (TODO)
+* String `thisConnection` is used as an intermediate variable when constructing a response to pass back to the controller (see TODO)
+* String `passData` holds all data received from or to be transmitted via a serial port
+* Integer `charIndex` is a helper variable used when parsing instructions from the controller (see TODO below)
+* SoftwareSerial `upstreamSerial(...)` is the object representing the upstream serial connection
+
+# `setup` Section
+
+The setup part of the code has only three responsibilities.
+
+* Set an initial value of `true` for `isUpstream`, thereby assuming a component is connected upstream
+* Starting communication on the "hardware" serial port and waiting for the serial port to become open
+* Starting communication on the software serial port
+
+Note that the inbuilt [Serial](https://www.arduino.cc/reference/en/language/functions/communication/serial/) object is used for the hardware serial port. This object will evaluate to false when communication is not open, so `!Serial` will return true until communication is open.
+
+# `loop` Section
+
+We can divide the loop part of the component code into  6 major sections.
+
+* Receive input from the downstream serial port
+* Parse and act on input, if required
+* Pass the message upstream
+* Receive input from the upstream serial port, if connected
+* Modify the message if received with additional unit/connection information, or construct a new message
+* Pass the message downstream
+
+## Receive Input from the Downstream Serial Port
+
+The component simply waits in the first `while` loop until data becomes available at the downstream serial port (`Serial`), [indicated by](https://www.arduino.cc/reference/en/language/functions/communication/serial/available/) `Serial.available() != 0`.
+
+It's worth looking in a bit of detail at the loop that actually reads in the data from the downstream serial port, which will be similar for the upstream serial port. 
+
+The data will be stored in the `passData` variable, which is set to the empty string at the start of the loop. 
+
+It is a `while` loop which runs until `Serial.available()` returns to a value of zero, [signifying that no more data is available to be read](https://www.arduino.cc/reference/en/language/functions/communication/serial/available/).
+
+The first and last lines of the loop use the [`digitalWrite`](https://www.arduino.cc/reference/en/language/functions/digital-io/digitalwrite/) function to toggle the reset light on the unit on and off respectively (note the definitions of the built in constants [`HIGH` and `LOW`](https://www.arduino.cc/reference/en/language/variables/constants/constants/)) This is useful during prototyping since it gives a visual clue that data are being received. This may also be of interest when the device is no longer a prototype to give a visual representation of the signal being passed along the chain and thereby make the device more visually stimulating, or it may be removed entirely. Be aware that removing these lines will affect the timing of each loop, and it may be necessary to alter `transferLatency` is compensate.
+
+A single character is read from the Serial port buffer with the method [`Serial.read()`](https://www.arduino.cc/en/Serial/Read). This method returns an integer, which must be cast to a character with the use of `char(...)` before concatenating it to the `passData` String.
+
+The inbuilt [`delay(...)`](https://www.arduino.cc/reference/en/language/functions/time/delay/) function then pauses the code for the time period set by the `transferLatency` constant. This is necessary because we cannot always guarantee that the serial port will be able to pass characters of the message more quickly than this loop runs. If an iteration of the loop is shorter in wall clock time than how long it takes to transmit a single character, the loop may reach the loop condition after all characters in the buffer have been removed & while another character is being transmitted (whereupon `Serial.available()` will return 0), and therefore end the loop without receiving the full message. The delay should be used to avoid this occurrence.
+
+TODO investigate the possibility of using a STOP character at the end of the message instead of relying on a delay period - the former seems more robust.
+
+## Parse and act on input, if required
+
+TODO
+
+## Pass the message upstream
+
+The unaltered message from downstream is then passed upstream using the [`print(...)`](https://www.arduino.cc/en/Reference/SoftwareSerialPrint) method available in the SoftwareSerial class. 
+
+This is necessary since the message from the controller may contain instructions on which multiple components must act and we can't make any assumptions about the order in which components are connected, so should pass all instructions downstream. In principle it is possible to remove the instruction for the current component if any has been given, but the overhead of manipulating the string may invalidate any reduction in the overhead of communicating unnecessary characters down the chain (TODO: investigate this).
+
+## Receive input from the upstream serial port, if connected
+
+While the loop to actually read in the message form the upstream serial port is almost identical to the downstream (TODO: link), it's worth looking in a bit of detail at the additional logic around the upstream serial port. The situation is trickier with the upstream serial port than with the downstream serial port. In the latter case if nothing is connected here then the component is not actually a part of the circuit and does not actually need to take any actions, so it is reasonable to wait indefinitely for input. However a component can legitimately not have anything connected to its upstream serial port - this occurs when the component is the last one in the circuit.
+
+Thus a component cannot wait indefinitely for a message on the upstream serial port. It is necessary to select an amount of time for a component to wait for such a message, which will naturally be a trade off and may require tweaking for different circuit setups. If the wait time is too short, the circuit as a whole will be responsively but the component may miss a message if the upstream chain is quite long and there is a legitimate long delay in receiving a message which may cause inconsistent behaviour (this possibility is also accounted for in the design of the controller code (TODO: add link)). If the wait time is too long, the chances of missing messages is reduced but the circuit as a whole will be slow to respond to change in connections.
+
+To try to get "the best of both worlds" as much as possible, the component will try to keep track of whether another component is connected to its upstream serial port in the variable `isUpstream`. The component will then only wait for a message from upstream if `isUpstream` is true _and_ if nothing is present in the upstream serial buffer (i.e. `!upstreamSerial.available()`, since clearly something is connected if a message has been received).
+
+## Modify the message if received with additional unit/connection information, or construct a new message
+
+## Pass the message downstream
