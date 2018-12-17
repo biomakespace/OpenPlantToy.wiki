@@ -52,7 +52,7 @@ We can divide the loop part of the component code into  6 major sections.
 * Parse and act on input, if required
 * Pass the message upstream
 * Receive input from the upstream serial port, if connected
-* Modify the message if received with additional unit/connection information, or construct a new message
+* Modify the message if received with additional unit/connection information, or construct a new message otherwise
 * Pass the message downstream
 
 ## Receive Input from the Downstream Serial Port
@@ -74,6 +74,8 @@ The inbuilt [`delay(...)`](https://www.arduino.cc/reference/en/language/function
 TODO investigate the possibility of using a STOP character at the end of the message instead of relying on a delay period - the former seems more robust.
 
 ## Parse and act on input, if required
+
+### Format of Messages Passed Upstream
 
 TODO
 
@@ -103,9 +105,45 @@ There are a few possible improvements to investigate here:
 * There is potentially a small delay between the `if` statement which sets `isUpstream` and the `while` loop where the input is read, in which a message could be sent, resulting in a message being read but the component thinking nothing is available upstream (i.e. inconsistent behaviour). Probably the two should be combined.
 * Probably the if statement could be replaced by setting the value of `isUpstream` directly from `upstreamSerial.available()`.
 
-## Modify the message if received with additional unit/connection information, or construct a new message
+## Modify the message if received with additional unit/connection information, or construct a new message otherwise
 
-TODO
+### Format of Messages Passed Downstream
+
+In order to understand the way the message is manipulated/constructed here, first it is necessary to understand the format of the message. The message will be in the format:
+
+`unitId1;unitId1-unitId2,unitId2-unitId3,...,`
+
+unitId1, unitId2, etc... will be replaced by the unitId strings defined in each component's preprocessor directives. 
+
+The first unitId, before the semicolon, is the the unitId of the component immediately upstream which just sent the message. This is required so that the component which receives the message knows to which component it is connected upstream.
+
+After the semicolon is a comma separated list of connections between components. Each connection is given in the format unitId1-unitId2, that is two unitIds separated by a hyphen, where the leftmost unitId (unitId1 in this example) is the _downstream_ unit of the pair and the rightmost unitId (unitId2 in this example) is the _upstream_ unit of the pair.
+
+This is explained in detail with an example circuit below (TODO: add link).
+
+### Code Explanation
+
+If the String `passData` contains any content, then the component did receive a message from an upstream component.
+
+In this case, the (index of the) semicolon is found in the message using the [`indexOf`](https://www.arduino.cc/reference/en/language/variables/data-types/string/functions/indexof/) method of the String class. Everything before this index is thus the unitId of the component immediately upstream.
+
+A string description of the connection between the upstream component and this component is then generated, getting the unitId of the upstream component using the [`substring`](https://www.arduino.cc/reference/en/language/variables/data-types/string/functions/substring/) method of the String class. According to the format defined above, this takes the form [this unitId]-[upstream unitId].
+
+The message to be passed downstream is then constructed as the current unitId concatenated with everything from the message received from the semicolon rightwards (inclusive of the semicolon) concatenated with the description of the connected formed in the previous step finally concatenated with a comma.
+
+If `passData` contains no content whatsoever, no message was received from upstream and the component must assume that is the furthest from the controller (in this branch of the circuit). This controller must therefore construct its own message to start the chain of message passed downstream to the controller. Since this controller doesn't have any upstream connections to report, all it must do is concatenate its unitId with a semicolon.
+
+### Example
+
+Suppose we had the following chain of components (unitIds between pipe characters):
+
+|EX1|=|EX2|=|EX3|=|CONTROLLER|
+
+The component with unitId EX1 will not receive any message from upstream, so will construct a new message "EX1;" and pass this downstream to the component with unitId EX2.
+
+The component with unitId EX2 will receive the message "EX1;" from upstream. This component will then extract the upstream unitId "EX1" and form from this the connection description "EX2-EX1". Finally this will be packaged into a string "EX2;EX2-EX1," and passed downstream.
+
+The component with unitId EX3 will receive from upstream the message "EX2;EX2-EX1,". The upstream unitId "EX2" will be extracted and used to form the connection description "EX3-EX2". Then a message will be constructed from this components unitId, the list of upstream connection descriptions and the newly generated connection description "EX3;EX2-EX1,EX3-EX2,". This will be passed downstream to the controller.
 
 ## Pass the message downstream
 
