@@ -147,4 +147,4 @@ The component with unitId EX3 will receive from upstream the message "EX2;EX2-EX
 
 ## Pass the message downstream
 
-TODO
+The updated message will be saved into `passData` which is sent downstream with the `print` method of the Serial object.
