@@ -39,6 +39,14 @@ As the toy expands and different circuits are built, this list of key value pair
 
 # Templates
 
+The bulk of the code used for each component is completely uniform across all components, so it makes sense to import this from an external file. Some code is uniform across all components in which it is used, but it is not used for all components, so the same applies. Any such code (snippets) should be imported in this section.
+
+Currently the main part of the code, located in the file template.ino in the same directory as the script, and a snippet to control an attached LED, located in the file led_snippet.ino in the same directory, are the only two included.
+
+TODO: open an issue to look into moving these templates into a subfolder, for neatness.
+
+Note that adding a new code template here would almost certainly require a few changes to the rest of the script, particularly in the parts that control when to use each template and how to insert it into the file, so it probably doesn't make sense to move this into a configuration file.
+
 # Define Directives
 
 # Variable Declarations
