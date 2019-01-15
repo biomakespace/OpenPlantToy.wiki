@@ -44,6 +44,6 @@ The format of the string is quite straightforward. It is a list of pairs of valu
 
 The current setup is quite inflexible - the message when the circuit is correct/incorrect is hardcoded into the program. Ideally, this should be brought out into the configuration file as a list of messages to be sent and to which components to send them based on certain conditions met in the program (TODO: open an issue for this).
 
-# Main loop
+# Main Loop
 
 The final part of the script is an infinite loop which sends instructions to the connected circuit component, then awaits a response. There is little say over and above the existing code and comments, except: there is currently a lot of information printed to the terminal which is currently used for debugging and which should probably be replaced by a readout in some form of GUI (TODO: open a project for this); the error handling is not very elegant and there is a lot of scope for improvement, for example if circuit becomes completely disconnected (TODO: open an issue for this).
