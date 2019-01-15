@@ -1,5 +1,7 @@
 # Configuration Options
 
+All preprocessing configuration which applies to all components is included in this section. This should be probably be moved to a configuration file, shared with other parts of the codebase, as an improvement (TODO: open an issue for this).
+
 ## Header files
 
 This is an array of strings, which are the names of any header files to be included. For each element `"A"` in this array, a line `include <A.h>` will be added into the preprocessing section of the component code file generated.
