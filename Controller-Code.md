@@ -35,3 +35,11 @@ Currently the serial connection is set up in an inflexible/hard coded way in the
 ## The `correct_circuit` variable
 
 This variable contains the internal representation of the circuit (TODO: add link to format specification) that is considered "correct", against which the circuit reported by the circuit components will be checked. Ideally this should be moved to an external configuration file, and some thought needs to be put into the most user friendly format to use for the circuit in this file and how to convert that into the internal format (TODO: open an issue for this).
+
+## The `response` variable and how it is used
+
+This variable contains the string that will be sent to the circuit components from the controller. It will contain instructions for the components to take certain actions, generally in response to the circuit being correct or incorrect. 
+
+The format of the string is quite straightforward. It is a list of pairs of values, each pair being separated by a semicolon ";". Note that a trailing semicolon is required, even for a single value. Each pair of values contains a unitId, followed by a comma ",", followed by a message for that unitId. Currently the message can only be `"ON"` or `"OFF"`, and is used to toggle an LED light on/off, but other types of output may be required in the future.
+
+The current setup is quite inflexible - the message when the circuit is correct/incorrect is hardcoded into the program. Ideally, this should be brought out into the configuration file as a list of messages to be sent and to which components to send them based on certain conditions met in the program (TODO: open an issue for this).
