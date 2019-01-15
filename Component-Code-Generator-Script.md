@@ -49,11 +49,29 @@ Note that adding a new code template here would almost certainly require a few c
 
 # Define Directives
 
+All the define directives to be added to the preprocessing section of each component's code are moved here into one dictionary, and any numeric types are converted to strings for each of writing them out. The keys are exactly how the symbols will appear in the generated code, so should usually be in camel case and should match the symbols actually used in the code in template.ino.
+
+There is an improvement to be made here, in that it is wasteful to define the variables in one place and then move them later in this dictionary. Probably all of the work should be done in one go, especially if the definitions are moved out into a configuration file. TODO: open an issue for this
+
+Note that the SoftwareSerial pins are not included here and are included in their own dictionary since it is not guaranteed that each component will need to have all SoftwareSerial pins defined.
+
 # Variable Declarations
+
+Any variables which need to be used in the component code should be included here. They will be added before the `setup` function to ensure that they are definitely declared, but also that they are declared precisely once.
 
 ## Required
 
+Here an array `required_variables` is defined each of whose elements represents one variable that must be declared for each component. Each element of this array is a dictionary with two keys: `"type"`'s value is a string that will be the type of the variable in C++ format (i.e. `int`, `float`, `String`, etc...); `"name"`'s value is the variable name as a string.
+
 ## Conditional
+
+Here a dictionary `conditional_variables` is defined which contains sets of variables that are only declared in a component if certain conditions are met as specified by the component's configuration in the [`elements` array](TODO: add link).
+
+The value of each key is an array of dictionaries, each element of this array containing a `"type"` and `"name"` key as explained in the previous section.
+
+The keys of the `conditional_variables` dictionary should match keys in the dictionaries in the elements array. The value of the keys in the latter should evaluate to `True` if the set of variables corresponding to the key should be included in the component's code, and `False` otherwise.
+
+Currently the only key included is `"led"` which is used to define variables used by the code snippet which controls the LED, whose corresponding variables' inclusion is only required if the component is actually going to be connected to an LED.
 
 # Code Replacements
 
