@@ -17,3 +17,13 @@ This function tests two internal representations of circuits for equality, and r
 The function starts by assuming that there is a match. Two initial checks are performed - if either array of connections is of length zero, `False` should be returned; if the length of the two arrays of connections does not match, `False` should be returned.
 
 If both of the above checks return `True` the function will go on to check the input arrays element by element. This is done with nested `for` loops, where the function attempts to find any element in the second array passed as an argument that matches the element in the first array passed as an argument, for each element in the first array. Note that, since the order of the elements in the two element arrays representing each connection represents the direction of the connection between the two circuit elements, the order of the elements is important. This is respected by the comparisons performed in the function, so `["EX1","EX2"]` will be treated as matching `["EX1","EX2"]` but not `["EX2","EX1"]` for example. There are some efficiency improvements that could be made to the nested for loops with some `break`/`continue` statements if a match is not found (TODO: open an issue for this).
+
+# General Configuration
+
+Following the function definitions there are some items of general configuration, some of which are vital for the correct behaviour of the script or tuning the behaviour of the script. There are also quite a few improvements that could be made here to make the script a bit more flexible and robust.
+
+## The `inertia` variable 
+
+There are some timing issues with the component code which means that the correct circuit will occasionally report an incorrect or malformed string. Until these can be better resolved, this variable has been introduced which controls how many consecutive incorrect responses must be received by the controller code before it actually considers the circuit to be incorrect. In the current version of the script this variable is set to 2, so the script must receive three consecutive incorrect responses before doing anything about it.
+
+There is a trade off to be made around this value - too low a number will cause the circuit to occasionally behave as though it is not correctly connected even when it is; however increasing the number will cause the circuit/script to respond more sluggishly to changes in the circuit and risks frustrating the user of the toy.
