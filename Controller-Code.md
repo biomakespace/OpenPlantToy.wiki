@@ -31,3 +31,7 @@ There is a trade off to be made around this value - too low a number will cause 
 ## Setting up the serial port
 
 Currently the serial connection is set up in an inflexible/hard coded way in the line `serial1 = serial.Serial( "/dev/ttyUSB0" , 4800 , timeout=1 )`. The first string argument has to be manually edited each time the device name for the circuit element connected to the controller by serial port changes (TODO: open an issue for this), and additionally no allowance is made for Windows/Mac computers (TODO: open an issue for this).
+
+## The `correct_circuit` variable
+
+This variable contains the internal representation of the circuit (TODO: add link to format specification) that is considered "correct", against which the circuit reported by the circuit components will be checked. Ideally this should be moved to an external configuration file, and some thought needs to be put into the most user friendly format to use for the circuit in this file and how to convert that into the internal format (TODO: open an issue for this).
