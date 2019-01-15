@@ -9,3 +9,11 @@ The input string format is `"EX1-EX2,EX2-EX3,...,"` (note the required trailing 
 The format returned is an array of two element arrays of unit connections, each two element array representing a single connection in the circuit from the input string. For example, and input string `"EX1-EX2,EX2-EX3,"` should generate output `[["EX1","EX2"],["EX2","EX3"]]`. This is an array containing two arrays, each sub array contains two string elements which are the unitIds of the circuit components between which the represented connection is.
 
 There is no error checking in this function, for example for malformed strings or for missing/excessive "-"/"," characters. Errors are currently expected to be caught and handled by the caller.
+
+# Function `tree_match`
+
+This function tests two internal representations of circuits for equality, and returns a boolean (`True` if equal, `False` if not equal). If thus takes two arrays of connections (as described above TODO: add link) as arguments.
+
+The function starts by assuming that there is a match. Two initial checks are performed - if either array of connections is of length zero, `False` should be returned; if the length of the two arrays of connections does not match, `False` should be returned.
+
+If both of the above checks return `True` the function will go on to check the input arrays element by element. This is done with nested `for` loops, where the function attempts to find any element in the second array passed as an argument that matches the element in the first array passed as an argument, for each element in the first array. Note that, since the order of the elements in the two element arrays representing each connection represents the direction of the connection between the two circuit elements, the order of the elements is important. This is respected by the comparisons performed in the function, so `["EX1","EX2"]` will be treated as matching `["EX1","EX2"]` but not `["EX2","EX1"]` for example. There are some efficiency improvements that could be made to the nested for loops with some `break`/`continue` statements if a match is not found (TODO: open an issue for this).
