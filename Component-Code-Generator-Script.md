@@ -28,6 +28,15 @@ Any other used pins which are uniform across all components can also be defined 
 
 # Circuit Elements
 
+This section sets a single variable `elements` which is an array of dictionaries, each dictionary containing the details of a circuit element. Each dictionary contains configuration options that can vary per element, and can vary which code is included for each component and how each component behaves. The dictionary currently requires four key value pairs.
+
+* `name` : this is a human readable name for the component, but is not currently used for anything except making this dictionary clearer (TODO: open issue to add the name as a comment to each component's code)
+* `code` : this is the string unitId for the component, currently three alphanumeric characters in length by convention (and in any case these characters must be representable in ASCII since this is the encoding used for serial communication)
+* `serial` : this is the integer number of serial ports used by the device, _including the hardware port_ and so must be at least 1
+* `led` : boolean expressing whether the component will have an LED connected to it, used to optionally include code to turn the LED on and off
+
+As the toy expands and different circuits are built, this list of key value pairs will probably have to be expanded, for example adding a new peripheral device (like a buzzer) to some components would probably necessitate a new key to optionally include the code relating to that peripheral.
+
 # Templates
 
 # Define Directives
