@@ -15,3 +15,5 @@ Currently this code is very much in a "development" state, with lots of statemen
 * Accounting for running on Windows/Mac devices in addition to Linux
 * Guidance messages based on incorrect circuit configurations
 * Move the correct circuit/other settings into a configuration file
+
+Some additional information and higher level discussion of the controller script are available on [the controller script's wiki page](https://github.com/biomakespace/OpenPlantToy/wiki/Controller-Code).
