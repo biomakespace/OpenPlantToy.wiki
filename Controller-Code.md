@@ -27,3 +27,7 @@ Following the function definitions there are some items of general configuration
 There are some timing issues with the component code which means that the correct circuit will occasionally report an incorrect or malformed string. Until these can be better resolved, this variable has been introduced which controls how many consecutive incorrect responses must be received by the controller code before it actually considers the circuit to be incorrect. In the current version of the script this variable is set to 2, so the script must receive three consecutive incorrect responses before doing anything about it.
 
 There is a trade off to be made around this value - too low a number will cause the circuit to occasionally behave as though it is not correctly connected even when it is; however increasing the number will cause the circuit/script to respond more sluggishly to changes in the circuit and risks frustrating the user of the toy.
+
+## Setting up the serial port
+
+Currently the serial connection is set up in an inflexible/hard coded way in the line `serial1 = serial.Serial( "/dev/ttyUSB0" , 4800 , timeout=1 )`. The first string argument has to be manually edited each time the device name for the circuit element connected to the controller by serial port changes (TODO: open an issue for this), and additionally no allowance is made for Windows/Mac computers (TODO: open an issue for this).
