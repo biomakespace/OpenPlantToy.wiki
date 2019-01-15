@@ -14,6 +14,16 @@ Currently two different pairs of SoftwareSerial pins are defined, but only the f
 
 ## Variables for define directives
 
+A list of variables used for define directives follows, which includes a few parameters which may need tuning in a future version of the toy.
+
+Probably the toy will benefit from an increase in the  `baud_rate` ([`baudRate`](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#uniform-across-all-components) in the component code) in future, which will reduce the latency of communication between all devices, thereby making the toy more responsive and more fun to use overall. It will be necessary to update this in the (controller code)[TODO: add link] also.
+
+If the baud rate is increased in the future, the `transfer_latency` ([`transferLatency`](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#uniform-across-all-components) in the component code) will probably be able to be decreased, since each byte should take a little less time to transfer. This will further increase the responsiveness of the circuit.
+
+Similarly, a baud rate increase should result in a faster "end to end" communication time for the whole circuit, enabling a decrease in `response_wait` ([`responseWait`](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#uniform-across-all-components) in the component code).
+
+Any other used pins which are uniform across all components can also be defined here. Currently the pin number for the reset light is defined (this is always 13 for Arduino nanos) and the pin for the positive side of the LED.
+
 # Circuit Elements
 
 # Templates
