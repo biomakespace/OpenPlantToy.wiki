@@ -87,8 +87,22 @@ For example, the only optional code block currently included is to switch an LED
 
 # Code Generation Loop
 
+The final for loop takes all of the information provided/gathered above and uses it to actually produce the source code for the circuit components.
+
+Note that each operation that adds new lines to the source code appends those lines to the _top_ of the code template, so lines added _earlier_ in the loop will appear _later_ in the component code. This is important when considering the order in which things need to be declared/defined/used.
+
 ## SoftwareSerial class declarations
+
+TODO: this part of the code needs revising, so write the documentation after this is done
 
 ## unitId define directive
 
+An additional `#define` directive is added to the code during this loop for the unitId. It is necessary to set this up as part of the loop since it takes a different value for every component and therefore cannot be set up earlier.
+
 ## SoftwareSerial pin define directives
+
+The two nested for loops which set up the definitions for the pins used for the software serial ports are worth unpacking. 
+
+Recall that the the `element` dictionary (taken from the `elements` array) includes a key "serial" whose value is the number of serial ports required  including the hardware port. The outer for loop thus adds define directives for `element[ "serial" ] - 1` serial ports' worth of pins.
+
+The inner for loop then looks at the key value pairs of the dictionary corresponding to each required software serial port from the `serial_pins` dictionary which are of the form "Rx" : number1 and "Tx" : number2. For these two key value pairs it adds lines to the component code of the form `#define softwareSerialRxi number1` and `#define softwareSerialTxi number2` where `i` is the (zero indexed) number of the software serial port.
