@@ -106,3 +106,9 @@ The two nested for loops which set up the definitions for the pins used for the 
 Recall that the the `element` dictionary (taken from the `elements` array) includes a key "serial" whose value is the number of serial ports required  including the hardware port. The outer for loop thus adds define directives for `element[ "serial" ] - 1` serial ports' worth of pins.
 
 The inner for loop then looks at the key value pairs of the dictionary corresponding to each required software serial port from the `serial_pins` dictionary which are of the form "Rx" : number1 and "Tx" : number2. For these two key value pairs it adds lines to the component code of the form `#define softwareSerialRxi number1` and `#define softwareSerialTxi number2` where `i` is the (zero indexed) number of the software serial port.
+
+## File creation
+
+The component code generation script saves the component code out to a .ino file whose name is the component's unitId, in a subfolder whose name is also the unitId. So the component code for a unit with unitId EX1 would be saved in ./EX1/EX1.ino.
+
+Note that the script first check if the folder ./unitId exists and creates it if it does not. The script then writes the code out to the indicated file and will overwrite any existing code in this file. 
