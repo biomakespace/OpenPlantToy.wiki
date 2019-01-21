@@ -75,6 +75,16 @@ Currently the only key included is `"led"` which is used to define variables use
 
 # Code Replacements
 
+Depending upon the configuration of each component, there may be sections of code which need to be included for some components and not for others. The `replacements` dictionary contains such code snippets.
+
+The keys of the dictionary are strings that ideally should represent what the code is used for. The values are dictionaries containing one key "tag" whose value is the placeholder in the template that will be replaced by the code snippet and another key "code" whose value is the code snippet (as a string) that will replace that placeholder.
+
+The convention for the format of the placeholders in the template files is `//<SOME_TEXT>` where SOME_TEXT matches the key in the `replacements` dictionary used for this code replacement.
+
+If there are any conditional variables declared specifically for use in a certain code snippet, it is recommended that the key used for the code replacement in `replacements` and the key used for those variables in `conditional_variables` match.
+
+For example, the only optional code block currently included is to switch an LED light on and off. The key in the `replacements` dictionary for this block is `"led"` and the placeholder in the main template template.ino is `//<LED>`. Additionally there are two variables used only in the LED switching code block which are included in the `conditional_variables` dictionary also against the key `"led"`.
+
 # Code Generation Loop
 
 ## SoftwareSerial class declarations
