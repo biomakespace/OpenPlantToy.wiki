@@ -12,11 +12,11 @@ There is no error checking in this function, for example for malformed strings o
 
 # Function `tree_match`
 
-This function tests two internal representations of circuits for equality, and returns a boolean (`True` if equal, `False` if not equal). If thus takes two arrays of connections (as described above TODO: add link) as arguments.
+This function tests two internal representations of circuits for equality, and returns a boolean (`True` if equal, `False` if not equal). If thus takes two arrays of connections [(as described above)](https://github.com/biomakespace/OpenPlantToy/wiki/Controller-Code#function-parse_tree) as arguments.
 
 The function starts by assuming that there is a match. Two initial checks are performed - if either array of connections is of length zero, `False` should be returned; if the length of the two arrays of connections does not match, `False` should be returned.
 
-If both of the above checks return `True` the function will go on to check the input arrays element by element. This is done with nested `for` loops, where the function attempts to find any element in the second array passed as an argument that matches the element in the first array passed as an argument, for each element in the first array. Note that, since the order of the elements in the two element arrays representing each connection represents the direction of the connection between the two circuit elements, the order of the elements is important. This is respected by the comparisons performed in the function, so `["EX1","EX2"]` will be treated as matching `["EX1","EX2"]` but not `["EX2","EX1"]` for example. There are some efficiency improvements that could be made to the nested for loops with some `break`/`continue` statements if a match is not found (TODO: open an issue for this).
+If both of the above checks return `True` the function will go on to check the input arrays element by element. This is done with nested `for` loops, where the function attempts to find any element in the second array passed as an argument that matches the element in the first array passed as an argument, for each element in the first array. Note that, since the order of the elements in the two element arrays representing each connection represents the direction of the connection between the two circuit elements, the order of the elements is important. This is respected by the comparisons performed in the function, so `["EX1","EX2"]` will be treated as matching `["EX1","EX2"]` but not `["EX2","EX1"]` for example. There are some efficiency improvements that could be made to the nested for loops with some `break`/`continue` statements if a match is not found [#10](https://github.com/biomakespace/OpenPlantToy/issues/10).
 
 # General Configuration
 
@@ -30,11 +30,11 @@ There is a trade off to be made around this value - too low a number will cause 
 
 ## Setting up the serial port
 
-Currently the serial connection is set up in an inflexible/hard coded way in the line `serial1 = serial.Serial( "/dev/ttyUSB0" , 4800 , timeout=1 )`. The first string argument has to be manually edited each time the device name for the circuit element connected to the controller by serial port changes (TODO: open an issue for this), and additionally no allowance is made for Windows/Mac computers (TODO: open an issue for this).
+Currently the serial connection is set up in an inflexible/hard coded way in the line `serial1 = serial.Serial( "/dev/ttyUSB0" , 4800 , timeout=1 )`. The first string argument has to be manually edited each time the device name for the circuit element connected to the controller by serial port changes (issue [#7](https://github.com/biomakespace/OpenPlantToy/issues/7)), and additionally no allowance is made for Windows/Mac computers (issue [#8](https://github.com/biomakespace/OpenPlantToy/issues/8)).
 
 ## The `correct_circuit` variable
 
-This variable contains the internal representation of the circuit (TODO: add link to format specification) that is considered "correct", against which the circuit reported by the circuit components will be checked. Ideally this should be moved to an external configuration file, and some thought needs to be put into the most user friendly format to use for the circuit in this file and how to convert that into the internal format (TODO: open an issue for this).
+This variable contains the internal representation of the circuit (TODO: add link to format specification) that is considered "correct", against which the circuit reported by the circuit components will be checked. Ideally this should be moved to an external configuration file, and some thought needs to be put into the most user friendly format to use for the circuit in this file and how to convert that into the internal format [#4](https://github.com/biomakespace/OpenPlantToy/issues/4).
 
 ## The `response` variable and how it is used
 
@@ -42,8 +42,8 @@ This variable contains the string that will be sent to the circuit components fr
 
 The format of the string is quite straightforward. It is a list of pairs of values, each pair being separated by a semicolon ";". Note that a trailing semicolon is required, even for a single value. Each pair of values contains a unitId, followed by a comma ",", followed by a message for that unitId. Currently the message can only be `"ON"` or `"OFF"`, and is used to toggle an LED light on/off, but other types of output may be required in the future.
 
-The current setup is quite inflexible - the message when the circuit is correct/incorrect is hardcoded into the program. Ideally, this should be brought out into the configuration file as a list of messages to be sent and to which components to send them based on certain conditions met in the program (TODO: open an issue for this).
+The current setup is quite inflexible - the message when the circuit is correct/incorrect is hardcoded into the program. Ideally, this should be brought out into the configuration file as a list of messages to be sent and to which components to send them based on certain conditions met in the program [#4](https://github.com/biomakespace/OpenPlantToy/issues/4) and [#9](https://github.com/biomakespace/OpenPlantToy/issues/9).
 
 # Main Loop
 
-The final part of the script is an infinite loop which sends instructions to the connected circuit component, then awaits a response. There is little say over and above the existing code and comments, except: there is currently a lot of information printed to the terminal which is currently used for debugging and which should probably be replaced by a readout in some form of GUI (TODO: open a project for this); the error handling is not very elegant and there is a lot of scope for improvement, for example if circuit becomes completely disconnected (TODO: open an issue for this).
+The final part of the script is an infinite loop which sends instructions to the connected circuit component, then awaits a response. There is little say over and above the existing code and comments, except: there is currently a lot of information printed to the terminal which is currently used for debugging and which should probably be replaced by a readout in some form of GUI (TODO: open a project for this); the error handling is not very elegant and there is a lot of scope for improvement, for example if circuit becomes completely disconnected (TODO: open a project for this).
