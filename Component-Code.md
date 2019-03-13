@@ -77,7 +77,7 @@ The inbuilt [`delay(...)`](https://www.arduino.cc/reference/en/language/function
 
 ### Format of Messages Passed Upstream
 
-TODO
+The format of the messages that are passed upstream from the controller to the devices can be found in the [controller code documentation](https://github.com/biomakespace/OpenPlantToy/wiki/Controller-Code#the-response-variable-and-how-it-is-used).
 
 ## Pass the message upstream
 
