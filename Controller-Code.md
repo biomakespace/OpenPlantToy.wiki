@@ -42,7 +42,7 @@ This variable contains the string that will be sent to the circuit components fr
 
 The format of the string is quite straightforward. It is a list of pairs of values, each pair being separated by a semicolon ";". Note that a trailing semicolon is required, even for a single value. Each pair of values contains a unitId, followed by a comma ",", followed by a message for that unitId. Currently the message can only be `"ON"` or `"OFF"`, and is used to toggle an LED light on/off, but other types of output may be required in the future.
 
-As an example, if the device with unitId ``EX1'' should turn on an LED light connected to that component, the part of the message indicating this would read ``EX1,ON;''. Similarly if the LED light should be off, this part of the message would be ``EX1,OFF;''. If no other components have LEDs or similar to be toggled on or off, these would be the _whole_ messages sent upstream.
+As an example, if the device with unitId `EX1` should turn on an LED light connected to that component, the part of the message indicating this would read `EX1,ON;`. Similarly if the LED light should be off, this part of the message would be `EX1,OFF;`. If no other components have LEDs or similar to be toggled on or off, these would be the _whole_ messages sent upstream.
 
 The current setup is quite inflexible - the message when the circuit is correct/incorrect is hardcoded into the program. Ideally, this should be brought out into the configuration file as a list of messages to be sent and to which components to send them based on certain conditions met in the program [#4](https://github.com/biomakespace/OpenPlantToy/issues/4) and [#9](https://github.com/biomakespace/OpenPlantToy/issues/9).
 
