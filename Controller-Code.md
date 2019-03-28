@@ -1,12 +1,31 @@
 Control and analysis of the circuit is currently handled by [this Python script](https://github.com/biomakespace/OpenPlantToy/blob/develop/control/check_circuit.py) (develop branch), and provides (debug level) command line output only. Since the code is reasonably well commented, this documentation entry will focus on higher level concepts that can't easily be conveyed in the code comments, formats required for certain inputs/outputs and future work to be done.
 
+# Circuit representation format
+
+Within the Python script, a circuit is represented as an array of two element arrays of unit connections. Each two element sub-array represents a single connection in the circuit from the input string. The two elements arrays are _directional_, i.e. the order of the elements represents the order of connection in real life. This is necessary since, naturally, a correct genetic circuit does not just have the correct elements connected to each other pairwise but the connections must also in the correct order.
+
+Suppose we have the following circuit, where the unitIds are between the pipe characters:
+
+|EX3|=|EX2|=|EX1|=|CONTROLLER|
+<--UPSTREAM     DOWNSTREAM-->
+
+_Upstream_ is defined in this context as being further from the controller. _Downstream_ is thus closer to the controller. The representation of this circuit in the Python script would be `[["EX2","EX3"],["EX1","EX2"]]` - the upstream component of each connected pair is the first element of the array (index 1), and the downstream component the zeroth element of the array (index 0). The order of the subarrays within the containing array is not important, and this order should have no affect on the results of any code which processes such a connection list.
+
+Another example, to show that multiple connections to a single unit can easily be taken into account:
+
+|EX4|=|EX2|=|EX1|=|CONTROLLER|
+        |
+      |EX3|
+
+The Python representation of this circuit would be `[["EX2","EX4"],["EX2","EX3"],["EX1","EX2"]]`. The two units which are connected to `EX2` on the upstream side mean that there are two subarrays in which `EX2` is the zeroth element, one for each connection.
+
 # Function `parse_tree`
 
 This function is used to convert from the string representation of the function reported to the controller unit by the circuit components to the scripts internal representation of the tree of connections.
 
 The input string format is `"EX1-EX2,EX2-EX3,...,"` (note the required trailing comma) where `EX1`, `EX2`, `EX3`, etc... are the unique unitIds of the circuit components. Note from the [component code documentation](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#format-of-messages-passed-downstream) that the message received from the circuit actually includes a prefix like `EX1;` - the script must ensure that this is removed before passing input to the `parse_tree` function.
 
-The format returned is an array of two element arrays of unit connections, each two element array representing a single connection in the circuit from the input string. For example, and input string `"EX1-EX2,EX2-EX3,"` should generate output `[["EX1","EX2"],["EX2","EX3"]]`. This is an array containing two arrays, each sub array contains two string elements which are the unitIds of the circuit components between which the represented connection is.
+The format returned is an array of two element arrays of unit connections, as described in the above [specification](TODO: ADD LINK). For example, and input string `"EX1-EX2,EX2-EX3,"` should generate output `[["EX1","EX2"],["EX2","EX3"]]`. This is an array containing two arrays, each sub array contains two string elements which are the unitIds of the circuit components between which the represented connection is.
 
 There is no error checking in this function, for example for malformed strings or for missing/excessive "-"/"," characters. Errors are currently expected to be caught and handled by the caller.
 
