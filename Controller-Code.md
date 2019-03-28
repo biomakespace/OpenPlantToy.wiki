@@ -53,7 +53,7 @@ Currently the serial connection is set up in an inflexible/hard coded way in the
 
 ## The `correct_circuit` variable
 
-This variable contains the internal representation of the circuit (TODO: add link to format specification) that is considered "correct", against which the circuit reported by the circuit components will be checked. Ideally this should be moved to an external configuration file, and some thought needs to be put into the most user friendly format to use for the circuit in this file and how to convert that into the internal format [#4](https://github.com/biomakespace/OpenPlantToy/issues/4).
+This variable contains the internal representation of the circuit in the [specified format](https://github.com/biomakespace/OpenPlantToy/wiki/Controller-Code#circuit-representation-format) that is considered "correct", against which the circuit reported by the circuit components will be checked. Ideally this should be moved to an external configuration file, and some thought needs to be put into the most user friendly format to use for the circuit in this file and how to convert that into the internal format [#4](https://github.com/biomakespace/OpenPlantToy/issues/4).
 
 ## The `response` variable and how it is used
 
