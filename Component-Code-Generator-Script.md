@@ -1,6 +1,6 @@
 # Configuration Options
 
-All preprocessing configuration which applies to all components is included in this section. This should be probably be moved to a configuration file, shared with other parts of the codebase, as an improvement (TODO: open an issue for this).
+All preprocessing configuration which applies to all components is included in this section. This should be probably be moved to a configuration file, shared with other parts of the codebase, as an improvement [#4](https://github.com/biomakespace/OpenPlantToy/issues/4).
 
 ## Header files
 
@@ -18,7 +18,7 @@ Currently two different pairs of SoftwareSerial pins are defined, but only the f
 
 A list of variables used for define directives follows, which includes a few parameters which may need tuning in a future version of the toy.
 
-Probably the toy will benefit from an increase in the  `baud_rate` ([`baudRate`](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#uniform-across-all-components) in the component code) in future, which will reduce the latency of communication between all devices, thereby making the toy more responsive and more fun to use overall. It will be necessary to update this in the (controller code)[TODO: add link] also.
+Probably the toy will benefit from an increase in the  `baud_rate` ([`baudRate`](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#uniform-across-all-components) in the component code) in future, which will reduce the latency of communication between all devices, thereby making the toy more responsive and more fun to use overall. It will be necessary to update this in the [controller code](https://github.com/biomakespace/OpenPlantToy/wiki/Controller-Code#setting-up-the-serial-port) also.
 
 If the baud rate is increased in the future, the `transfer_latency` ([`transferLatency`](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code#uniform-across-all-components) in the component code) will probably be able to be decreased, since each byte should take a little less time to transfer. This will further increase the responsiveness of the circuit.
 
@@ -30,7 +30,7 @@ Any other used pins which are uniform across all components can also be defined 
 
 This section sets a single variable `elements` which is an array of dictionaries, each dictionary containing the details of a circuit element. Each dictionary contains configuration options that can vary per element, and can vary which code is included for each component and how each component behaves. The dictionary currently requires four key value pairs.
 
-* `name` : this is a human readable name for the component, but is not currently used for anything except making this dictionary clearer (TODO: open issue to add the name as a comment to each component's code)
+* `name` : this is a human readable name for the component, but is not currently used for anything except making this dictionary clearer [#5 to improve this](https://github.com/biomakespace/OpenPlantToy/issues/5)
 * `code` : this is the string unitId for the component, currently three alphanumeric characters in length by convention (and in any case these characters must be representable in ASCII since this is the encoding used for serial communication)
 * `serial` : this is the integer number of serial ports used by the device, _including the hardware port_ and so must be at least 1
 * `led` : boolean expressing whether the component will have an LED connected to it, used to optionally include code to turn the LED on and off
@@ -41,9 +41,7 @@ As the toy expands and different circuits are built, this list of key value pair
 
 The bulk of the code used for each component is completely uniform across all components, so it makes sense to import this from an external file. Some code is uniform across all components in which it is used, but it is not used for all components, so the same applies. Any such code (snippets) should be imported in this section.
 
-Currently the main part of the code, located in the file template.ino in the same directory as the script, and a snippet to control an attached LED, located in the file led_snippet.ino in the same directory, are the only two included.
-
-TODO: open an issue to look into moving these templates into a subfolder, for neatness.
+Currently the main part of the code, located in the file template.ino in the same directory as the script, and a snippet to control an attached LED, located in the file led_snippet.ino in the same directory, are the only two included. [#6](https://github.com/biomakespace/OpenPlantToy/issues/6) was opened to tidy this up by moving these templates to a subfolder.
 
 Note that adding a new code template here would almost certainly require a few changes to the rest of the script, particularly in the parts that control when to use each template and how to insert it into the file, so it probably doesn't make sense to move this into a configuration file.
 
@@ -51,7 +49,7 @@ Note that adding a new code template here would almost certainly require a few c
 
 All the define directives to be added to the preprocessing section of each component's code are moved here into one dictionary, and any numeric types are converted to strings for each of writing them out. The keys are exactly how the symbols will appear in the generated code, so should usually be in camel case and should match the symbols actually used in the code in template.ino.
 
-There is an improvement to be made here, in that it is wasteful to define the variables in one place and then move them later in this dictionary. Probably all of the work should be done in one go, especially if the definitions are moved out into a configuration file. TODO: open an issue for this
+There is an improvement to be made here, in that it is wasteful to define the variables in one place and then move them later in this dictionary. Probably all of the work should be done in one go, especially if the definitions are moved out into a configuration file [#11](https://github.com/biomakespace/OpenPlantToy/issues/11).
 
 Note that the SoftwareSerial pins are not included here and are included in their own dictionary since it is not guaranteed that each component will need to have all SoftwareSerial pins defined.
 
@@ -65,7 +63,7 @@ Here an array `required_variables` is defined each of whose elements represents 
 
 ## Conditional
 
-Here a dictionary `conditional_variables` is defined which contains sets of variables that are only declared in a component if certain conditions are met as specified by the component's configuration in the [`elements` array](TODO: add link).
+Here a dictionary `conditional_variables` is defined which contains sets of variables that are only declared in a component if certain conditions are met as specified by the component's configuration in the [`elements` array](https://github.com/biomakespace/OpenPlantToy/wiki/Component-Code-Generator-Script#circuit-elements).
 
 The value of each key is an array of dictionaries, each element of this array containing a `"type"` and `"name"` key as explained in the previous section.
 
