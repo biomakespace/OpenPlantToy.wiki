@@ -1,4 +1,6 @@
-Control and analysis of the circuit is currently handled by [this Python script](https://github.com/biomakespace/OpenPlantToy/blob/develop/control/check_circuit.py) (develop branch), and provides (debug level) command line output only. Since the code is reasonably well commented, this documentation entry will focus on higher level concepts that can't easily be conveyed in the code comments, formats required for certain inputs/outputs and future work to be done.
+Control and analysis of the circuit is currently handled by [this Python program](https://github.com/biomakespace/OpenPlantToy/tree/develop/Software/control). The program spins up a very simple web server on port 12221, which serves two pages (/select-serial and /check-circuit) and a few APIs required to populate those pages. Run the file run.py and go to localhost:12221 (this redirects to /select-serial) to get started.
+
+Since the code is reasonably well commented, this documentation entry will focus on higher level concepts that can't easily be conveyed in the code comments, formats required for certain inputs/outputs and future work to be done.
 
 # Circuit representation format
 
